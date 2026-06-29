@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
+<meta name="theme-color" content="#1a1a2e"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<link rel="manifest" href="manifest.json"/>
+<title>SupCaf</title>
+<style>
+:root {
+  --bg:       #0f0f1a;
+  --bg2:      #1a1a2e;
+  --bg3:      #16213e;
+  --card:     #1e1e3a;
+  --border:   #2a2a4a;
+  --accent:   #7c4dff;
+  --accent2:  #651fff;
+  --green:    #00e676;
+  --red:      #ff1744;
+  --orange:   #ff9100;
+  --blue:     #2979ff;
+  --text:     #e8e8f0;
+  --muted:    #7a7a9a;
+  --radius:   12px;
+  --nav-h:    56px;
+  --top-h:    52px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;min-height:100dvh;overflow-x:hidden;}
+button{cursor:pointer;border:none;font-family:inherit;font-size:14px;}
+input,select,textarea{font-family:inherit;font-size:14px;}
+
+/* ── TOP BAR ── */
+#topbar{position:fixed;top:0;left:0;right:0;height:var(--top-h);background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 12px;gap:10px;z-index:100;}
+#topbar h1{font-size:18px;font-weight:700;color:var(--accent);flex:1;}
+#btn-back{background:none;color:var(--muted);font-size:20px;padding:6px 10px;display:none;}
+#btn-back.show{display:block;}
+.top-actions{display:flex;gap:6px;}
+.top-actions button{background:var(--accent);color:#fff;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;}
+.top-actions button.danger{background:var(--red);}
+
+/* ── NAV ── */
+#nav{position:fixed;bottom:0;left:0;right:0;height:var(--nav-h);background:var(--bg2);border-top:1px solid var(--border);display:flex;z-index:100;}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:none;color:var(--muted);font-size:10px;font-weight:500;transition:color .2s;}
+.nav-btn .ico{font-size:20px;}
+.nav-btn.active{color:var(--accent);}
+
+/* ── CONTENT ── */
+#content{padding-top:var(--top-h);padding-bottom:var(--nav-h);min-height:100dvh;}
+.page{display:none;padding:12px;}
+.page.active{display:block;}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px;}
+.card-title{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+
+/* ── DASHBOARD ── */
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center;}
+.kpi-label{font-size:11px;color:var(--muted);margin-bottom:4px;}
+.kpi-val{font-size:18px;font-weight:700;}
+.kpi-val.green{color:var(--green);}
+.kpi-val.red{color:var(--red);}
+.kpi-val.orange{color:var(--orange);}
+.kpi-val.blue{color:var(--blue);}
+
+/* ── LISTE ITEMS ── */
+.list-item{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:border-color .2s;}
+.list-item:active{border-color:var(--accent);}
+.list-item-main{flex:1;min-width:0;}
+.list-item-title{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.list-item-sub{font-size:12px;color:var(--muted);margin-top:2px;}
+.list-item-right{text-align:right;flex-shrink:0;}
+.list-item-amount{font-weight:700;font-size:15px;}
+.badge{display:inline-block;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:700;}
+.badge-V{background:#1a3a1a;color:var(--green);}
+.badge-A{background:#3a1a1a;color:var(--red);}
+.badge-VF{background:#1a2a3a;color:var(--blue);}
+.badge-EC{background:#2a3a1a;color:#b2ff59;}
+.badge-AU{background:#2a2a1a;color:var(--orange);}
+
+/* ── FAB ── */
+.fab{position:fixed;bottom:calc(var(--nav-h) + 14px);right:14px;width:52px;height:52px;border-radius:50%;background:var(--accent);color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(124,77,255,.5);z-index:90;}
+
+/* ── FORMULAIRE ── */
+.form-section{margin-bottom:14px;}
+.form-label{font-size:12px;color:var(--muted);margin-bottom:4px;display:block;}
+.form-input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);outline:none;transition:border-color .2s;}
+.form-input:focus{border-color:var(--accent);}
+.form-input[readonly]{color:var(--muted);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.form-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+
+/* ── LIGNES PANIER ── */
+.ligne-item{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:6px;display:flex;align-items:center;gap:8px;}
+.ligne-info{flex:1;min-width:0;}
+.ligne-art{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ligne-detail{font-size:11px;color:var(--muted);}
+.ligne-mt{font-weight:700;font-size:14px;text-align:right;flex-shrink:0;}
+.ligne-del{background:none;color:var(--red);font-size:18px;padding:4px;}
+
+/* ── CLAVIER NUMÉRIQUE ── */
+.numpad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;}
+.numpad-btn{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:14px 0;font-size:18px;font-weight:600;color:var(--text);transition:background .15s;}
+.numpad-btn:active{background:var(--accent);}
+.numpad-btn.op{color:var(--accent);}
+.numpad-btn.del{color:var(--orange);}
+.numpad-btn.ok{background:var(--accent);color:#fff;grid-column:span 2;}
+
+/* ── TOTAUX ── */
+.totaux{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:12px;}
+.totaux-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;}
+.totaux-row.big{font-size:16px;font-weight:700;border-top:1px solid var(--border);padding-top:8px;margin-top:4px;}
+.totaux-label{color:var(--muted);}
+
+/* ── MODAL ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;align-items:flex-end;}
+.overlay.show{display:flex;}
+.modal{background:var(--card);border-radius:var(--radius) var(--radius) 0 0;width:100%;max-height:90dvh;overflow-y:auto;padding:16px;}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 16px;}
+.modal-title{font-size:16px;font-weight:700;margin-bottom:14px;}
+
+/* ── SEARCH ── */
+.search-bar{display:flex;gap:8px;margin-bottom:10px;}
+.search-input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);outline:none;}
+.search-input:focus{border-color:var(--accent);}
+.search-btn{background:var(--accent);color:#fff;border-radius:8px;padding:9px 14px;font-weight:600;}
+
+/* ── MENU OP ── */
+.menu-op{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.menu-op-btn{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;}
+.menu-op-btn .ico{font-size:28px;}
+.menu-op-btn span{font-size:12px;font-weight:600;}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:40px 20px;color:var(--muted);}
+.empty .ico{font-size:48px;margin-bottom:10px;}
+
+/* ── AUTOCOMPLETE ── */
+.autocomplete-list{position:absolute;background:var(--card);border:1px solid var(--accent);border-radius:8px;z-index:300;max-height:180px;overflow-y:auto;width:100%;}
+.autocomplete-wrap{position:relative;}
+.ac-item{padding:10px 12px;cursor:pointer;border-bottom:1px solid var(--border);}
+.ac-item:last-child{border-bottom:none;}
+.ac-item:active{background:var(--accent);}
+
+
+/* ── SCANNER CAMÉRA ── */
+.scan-btn{background:none;border:none;color:var(--accent);font-size:20px;padding:0 6px;cursor:pointer;line-height:1;flex-shrink:0;}
+.scan-btn:active{color:var(--accent2);}
+.codeb-wrap{display:flex;align-items:center;gap:4px;}
+.codeb-wrap .form-input{flex:1;}
+#scanner-overlay{display:none;position:fixed;inset:0;background:#000;z-index:999;flex-direction:column;align-items:center;justify-content:center;}
+#scanner-overlay.show{display:flex;}
+#scanner-video{width:100%;max-width:480px;border-radius:8px;}
+#scanner-guide{position:absolute;width:220px;height:120px;border:2px solid var(--accent);border-radius:8px;box-shadow:0 0 0 9999px rgba(0,0,0,.55);}
+#scanner-cancel{margin-top:18px;background:var(--red);color:#fff;border:none;border-radius:8px;padding:12px 32px;font-size:15px;font-weight:700;cursor:pointer;}
+#scanner-hint{color:#fff;font-size:13px;margin-top:10px;opacity:.7;}
+/* ── STOCK COLOR ── */
+.stock-ok{color:var(--green);}
+.stock-low{color:var(--orange);}
+.stock-zero{color:var(--red);}
+
+/* ── FILTER TABS ── */
+.filter-tabs{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;padding-bottom:4px;}
+.filter-tab{background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;}
+.filter-tab.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div id="topbar">
+  <button id="btn-back" onclick="goBack()">←</button>
+  <h1 id="topbar-title">SupCaf</h1>
+  <div class="top-actions" id="topbar-actions"></div>
+</div>
+
+<!-- NAVIGATION -->
+<nav id="nav">
+  <button class="nav-btn active" data-page="dashboard" onclick="showPage('dashboard',this)">
+    <span class="ico">📊</span><span>Dashboard</span>
+  </button>
+  <button class="nav-btn" data-page="ventes" onclick="showPage('ventes',this)">
+    <span class="ico">🛒</span><span>Ventes</span>
+  </button>
+  <button class="nav-btn" data-page="achats" onclick="showPage('achats',this)">
+    <span class="ico">📦</span><span>Achats</span>
+  </button>
+  <button class="nav-btn" data-page="articles" onclick="showPage('articles',this)">
+    <span class="ico">🏷️</span><span>Articles</span>
+  </button>
+  <button class="nav-btn" data-page="journal" onclick="showPage('journal',this)">
+    <span class="ico">📒</span><span>Journal</span>
+  </button>
+  <button class="nav-btn" data-page="plus" onclick="showPage('plus',this)">
+    <span class="ico">⚙️</span><span>Plus</span>
+  </button>
+</nav>
+
+<div id="content">
+
+<!-- ══════════════════════ DASHBOARD ══════════════════════ -->
+<div class="page active" id="page-dashboard">
+  <div id="dash-date" style="color:var(--muted);font-size:12px;margin-bottom:10px;"></div>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-label">Solde Caisse</div><div class="kpi-val" id="kpi-caisse">—</div></div>
+    <div class="kpi"><div class="kpi-label">Dettes</div><div class="kpi-val red" id="kpi-dettes">—</div></div>
+    <div class="kpi"><div class="kpi-label">Créances</div><div class="kpi-val orange" id="kpi-creances">—</div></div>
+    <div class="kpi"><div class="kpi-label">Articles rupture</div><div class="kpi-val red" id="kpi-rupture">—</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Aujourd'hui</div>
+    <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);">
+      <span style="color:var(--muted);">Ventes</span><span id="kpi-vj" style="font-weight:700;color:var(--green);">—</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;padding:6px 0;">
+      <span style="color:var(--muted);">Achats</span><span id="kpi-aj" style="font-weight:700;color:var(--red);">—</span>
+    </div>
+  </div>
+  <button onclick="showPage('journal', document.querySelector('[data-page=journal]'))" style="width:100%;background:var(--accent);color:#fff;border-radius:var(--radius);padding:14px;font-size:15px;font-weight:700;margin-top:6px;">
+    📒 Voir le Journal
+  </button>
+</div>
+
+<!-- ══════════════════════ VENTES ══════════════════════ -->
+<div class="page" id="page-ventes">
+  <div class="search-bar">
+    <input class="search-input" id="ventes-search" placeholder="🔍 Chercher..." oninput="filtrerVentes()"/>
+    <button class="search-btn" onclick="ouvrirSaisieVente(null)">+ Vente</button>
+  </div>
+  <div class="filter-tabs">
+    <button class="filter-tab active" onclick="filtreVente('',this)">Toutes</button>
+    <button class="filter-tab" onclick="filtreVente('today',this)">Aujourd'hui</button>
+    <button class="filter-tab" onclick="filtreVente('week',this)">Semaine</button>
+  </div>
+  <div id="ventes-list"></div>
+</div>
+
+<!-- ══════════════════════ ACHATS ══════════════════════ -->
+<div class="page" id="page-achats">
+  <div class="search-bar">
+    <input class="search-input" id="achats-search" placeholder="🔍 Chercher..." oninput="filtrerAchats()"/>
+    <button class="search-btn" onclick="ouvrirSaisieAchat(null)">+ Achat</button>
+  </div>
+  <div class="filter-tabs">
+    <button class="filter-tab active" onclick="filtreAchat('',this)">Tous</button>
+    <button class="filter-tab" onclick="filtreAchat('today',this)">Aujourd'hui</button>
+    <button class="filter-tab" onclick="filtreAchat('week',this)">Semaine</button>
+  </div>
+  <div id="achats-list"></div>
+</div>
+
+<!-- ══════════════════════ ARTICLES ══════════════════════ -->
+<div class="page" id="page-articles">
+  <div class="search-bar">
+    <input class="search-input" id="art-search" placeholder="🔍 Chercher article..." oninput="filtrerArticles()"/>
+    <button class="search-btn" onclick="ouvrirSaisieArticle(null)">+ Article</button>
+  </div>
+  <div class="filter-tabs" id="cat-tabs">
+    <button class="filter-tab active" onclick="filtreCat(0,this)">Tous</button>
+  </div>
+  <div id="articles-list"></div>
+</div>
+
+<!-- ══════════════════════ JOURNAL ══════════════════════ -->
+<div class="page" id="page-journal">
+  <div class="search-bar">
+    <input class="search-input" id="jrn-search" placeholder="🔍 Chercher..." oninput="filtrerJournal()"/>
+    <button class="search-btn" onclick="ouvrirMenuOp()">+ Op</button>
+  </div>
+  <div class="filter-tabs">
+    <button class="filter-tab active" onclick="filtreJrn('',this)">Tout</button>
+    <button class="filter-tab" onclick="filtreJrn('V',this)">Ventes</button>
+    <button class="filter-tab" onclick="filtreJrn('A',this)">Achats</button>
+    <button class="filter-tab" onclick="filtreJrn('VF',this)">Vers.</button>
+    <button class="filter-tab" onclick="filtreJrn('EC',this)">Enc.</button>
+    <button class="filter-tab" onclick="filtreJrn('AU',this)">Autres</button>
+  </div>
+  <div id="journal-list"></div>
+</div>
+
+<!-- ══════════════════════ PLUS ══════════════════════ -->
+<div class="page" id="page-plus">
+  <div class="card">
+    <div class="card-title">Gestion</div>
+    <div class="list-item" onclick="showPage('tiers',null)">
+      <span class="ico">👥</span>
+      <div class="list-item-main"><div class="list-item-title">Tiers</div><div class="list-item-sub">Clients, Fournisseurs</div></div>
+      <span>›</span>
+    </div>
+    <div class="list-item" onclick="showPage('categories',null)">
+      <span class="ico">🗂️</span>
+      <div class="list-item-main"><div class="list-item-title">Catégories</div><div class="list-item-sub">Catégories articles</div></div>
+      <span>›</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Données</div>
+    <div class="list-item" onclick="exporterDonnees()">
+      <span class="ico">💾</span>
+      <div class="list-item-main"><div class="list-item-title">Exporter (JSON)</div><div class="list-item-sub">Sauvegarde complète</div></div>
+    </div>
+    <div class="list-item" onclick="document.getElementById('import-file').click()">
+      <span class="ico">📂</span>
+      <div class="list-item-main"><div class="list-item-title">Importer (JSON)</div><div class="list-item-sub">Restaurer une sauvegarde</div></div>
+    </div>
+    <input type="file" id="import-file" accept=".json" style="display:none" onchange="importerDonnees(this)"/>
+  </div>
+  <div class="card" style="text-align:center;color:var(--muted);font-size:12px;">
+    SupCaf v1.0 · PWA · IndexedDB
+  </div>
+</div>
+
+<!-- ══════════════════════ TIERS ══════════════════════ -->
+<div class="page" id="page-tiers">
+  <div class="search-bar">
+    <input class="search-input" id="tiers-search" placeholder="🔍 Chercher tiers..." oninput="filtrerTiers()"/>
+    <button class="search-btn" onclick="ouvrirSaisieTiers(null)">+ Tiers</button>
+  </div>
+  <div class="filter-tabs">
+    <button class="filter-tab active" onclick="filtreTiersType('',this)">Tous</button>
+    <button class="filter-tab" onclick="filtreTiersType('C',this)">Clients</button>
+    <button class="filter-tab" onclick="filtreTiersType('F',this)">Fournisseurs</button>
+    <button class="filter-tab" onclick="filtreTiersType('A',this)">Autres</button>
+  </div>
+  <div id="tiers-list"></div>
+</div>
+
+<!-- ══════════════════════ CATÉGORIES ══════════════════════ -->
+<div class="page" id="page-categories">
+  <div style="text-align:right;margin-bottom:10px;">
+    <button onclick="ouvrirSaisieCategorie(null)" style="background:var(--accent);color:#fff;border-radius:8px;padding:8px 16px;font-weight:600;">+ Catégorie</button>
+  </div>
+  <div id="categories-list"></div>
+</div>
+
+</div><!-- /content -->
+
+<!-- ═══════════════ MODALS ═══════════════ -->
+
+<!-- SAISIE VENTE / ACHAT -->
+<div class="overlay" id="modal-vente-achat">
+<div class="modal">
+  <div class="modal-handle"></div>
+  <div class="modal-title" id="modal-va-title">Saisie Vente</div>
+  <div class="form-row" style="margin-bottom:10px;">
+    <div class="form-section">
+      <label class="form-label">Date</label>
+      <input class="form-input" id="va-date" type="date"/>
+    </div>
+    <div class="form-section">
+      <label class="form-label">Client / Fourni.</label>
+      <select class="form-input" id="va-tiers"></select>
+    </div>
+  </div>
+
+  <!-- Saisie article -->
+  <div class="card" style="margin-bottom:10px;">
+    <div class="card-title">Ajouter article</div>
+    <div class="autocomplete-wrap" style="margin-bottom:8px;">
+      <div style="display:flex;align-items:center;gap:4px;">
+        <input class="form-input" id="va-art-input" placeholder="Nom article..." oninput="acArticle(this.value)" autocomplete="off" style="flex:1;"/>
+        <button type="button" class="scan-btn" onclick="ouvrirScanner('va-art-scan')" title="Scanner">📷</button>
+      </div>
+      <div class="autocomplete-list" id="va-ac-list" style="display:none;"></div>
+    </div>
+    <div class="form-row3">
+      <div>
+        <label class="form-label">Qté</label>
+        <input class="form-input" id="va-qte" type="number" min="0" step="any" value="1" oninput="recalcLigne()"/>
+      </div>
+      <div>
+        <label class="form-label">Prix</label>
+        <input class="form-input" id="va-prix" type="number" min="0" step="any" value="0" oninput="recalcLigne()"/>
+      </div>
+      <div>
+        <label class="form-label">Total</label>
+        <input class="form-input" id="va-lt" readonly value="0"/>
+      </div>
+    </div>
+    <button onclick="ajouterLigneVA()" style="width:100%;margin-top:8px;background:var(--accent);color:#fff;border-radius:8px;padding:10px;font-weight:600;">
+      ➕ Ajouter
+    </button>
+  </div>
+
+  <!-- Lignes -->
+  <div id="va-lignes" style="margin-bottom:10px;"></div>
+
+  <!-- Totaux -->
+  <div class="totaux" style="margin-bottom:12px;">
+    <div class="totaux-row"><span class="totaux-label">Montant brut</span><span id="va-mt">0,00</span></div>
+    <div class="totaux-row"><span class="totaux-label">Remise</span>
+      <input class="form-input" id="va-remise" type="number" min="0" step="any" value="0" style="width:90px;text-align:right;" oninput="recalcTotaux()"/>
+    </div>
+    <div class="totaux-row big"><span>Net à payer</span><span id="va-net" style="color:var(--accent);">0,00</span></div>
+    <div class="totaux-row"><span class="totaux-label" id="va-enc-label">Encaissé</span>
+      <input class="form-input" id="va-enc" type="number" min="0" step="any" value="0" style="width:90px;text-align:right;" oninput="recalcTotaux()"/>
+    </div>
+    <div class="totaux-row"><span class="totaux-label">Reste</span><span id="va-reste" style="color:var(--orange);">0,00</span></div>
+  </div>
+
+  <div style="display:flex;gap:8px;">
+    <button onclick="fermerModalVA()" style="flex:1;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:12px;font-weight:600;">Annuler</button>
+    <button id="va-btn-del" onclick="supprimerJourneeVA()" style="background:var(--red);color:#fff;border-radius:8px;padding:12px 16px;font-weight:600;display:none;">🗑️</button>
+    <button onclick="enregistrerVA()" style="flex:2;background:var(--accent);color:#fff;border-radius:8px;padding:12px;font-weight:600;font-size:15px;">✓ Enregistrer</button>
+  </div>
+</div>
+</div>
+
+<!-- SAISIE SIMPLE (VF/EC/AU) -->
+<div class="overlay" id="modal-simple">
+<div class="modal">
+  <div class="modal-handle"></div>
+  <div class="modal-title" id="modal-simple-title">Opération</div>
+  <div class="form-section">
+    <label class="form-label">Date</label>
+    <input class="form-input" id="simple-date" type="date"/>
+  </div>
+  <div class="form-section" id="simple-tiers-wrap">
+    <label class="form-label">Tiers</label>
+    <select class="form-input" id="simple-tiers"></select>
+  </div>
+  <div class="form-section">
+    <label class="form-label">Libellé</label>
+    <input class="form-input" id="simple-libelle" placeholder="Description..."/>
+  </div>
+  <div class="form-row">
+    <div class="form-section">
+      <label class="form-label" id="simple-mt-label">Montant</label>
+      <input class="form-input" id="simple-mt" type="number" min="0" step="any" value="0"/>
+    </div>
+    <div class="form-section">
+      <label class="form-label" id="simple-mouv-label">Mouvement</label>
+      <input class="form-input" id="simple-mouv" type="number" min="0" step="any" value="0"/>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:8px;">
+    <button onclick="fermerModalSimple()" style="flex:1;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:12px;font-weight:600;">Annuler</button>
+    <button onclick="enregistrerSimple()" style="flex:2;background:var(--accent);color:#fff;border-radius:8px;padding:12px;font-weight:600;">✓ Enregistrer</button>
+  </div>
+</div>
+</div>
+
+<!-- SAISIE ARTICLE -->
+<div class="overlay" id="modal-article">
+<div class="modal">
+  <div class="modal-handle"></div>
+  <div class="modal-title" id="modal-art-title">Article</div>
+  <div class="form-row">
+    <div class="form-section">
+      <label class="form-label">Nom court *</label>
+      <input class="form-input" id="art-nom" placeholder="ex: Café 250g"/>
+    </div>
+    <div class="form-section">
+      <label class="form-label">Code barre</label>
+      <div class="codeb-wrap">
+        <input class="form-input" id="art-codeb" placeholder="optionnel"/>
+        <button type="button" class="scan-btn" onclick="ouvrirScanner('art-codeb')" title="Scanner">📷</button>
+      </div>
+    </div>
+  </div>
+  <div class="form-section">
+    <label class="form-label">Description</label>
+    <input class="form-input" id="art-desc" placeholder="Description longue..."/>
+  </div>
+  <div class="form-section">
+    <label class="form-label">Catégorie</label>
+    <select class="form-input" id="art-cat"></select>
+  </div>
+  <div class="form-row">
+    <div class="form-section">
+      <label class="form-label">Unité achat</label>
+      <input class="form-input" id="art-ua" value="U" placeholder="U/KG/L..."/>
+    </div>
+    <div class="form-section">
+      <label class="form-label">Unité vente</label>
+      <input class="form-input" id="art-uv" value="U" placeholder="U/KG/L..."/>
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-section">
+      <label class="form-label">Prix achat</label>
+      <input class="form-input" id="art-pa" type="number" min="0" step="any" value="0"/>
+    </div>
+    <div class="form-section">
+      <label class="form-label">Prix vente</label>
+      <input class="form-input" id="art-pv" type="number" min="0" step="any" value="0"/>
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-section">
+      <label class="form-label">Stock actuel</label>
+      <input class="form-input" id="art-qs" type="number" step="any" value="0"/>
+    </div>
+    <div class="form-section">
+      <label class="form-label">Coef UA→UV</label>
+      <input class="form-input" id="art-coef" type="number" min="0.001" step="any" value="1"/>
+    </div>
+  </div>
+  <div class="form-section">
+    <label class="form-label">Observation</label>
+    <input class="form-input" id="art-obs" placeholder="Notes..."/>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:8px;">
+    <button onclick="fermerModalArticle()" style="flex:1;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:12px;font-weight:600;">Annuler</button>
+    <button id="art-btn-del" onclick="supprimerArticle()" style="background:var(--red);color:#fff;border-radius:8px;padding:12px 16px;font-weight:600;display:none;">🗑️</button>
+    <button onclick="enregistrerArticle()" style="flex:2;background:var(--accent);color:#fff;border-radius:8px;padding:12px;font-weight:600;">✓ Enregistrer</button>
+  </div>
+</div>
+</div>
+
+<!-- SAISIE TIERS -->
+<div class="overlay" id="modal-tiers">
+<div class="modal">
+  <div class="modal-handle"></div>
+  <div class="modal-title" id="modal-tiers-title">Tiers</div>
+  <div class="form-section">
+    <label class="form-label">Nom *</label>
+    <input class="form-input" id="tiers-nom" placeholder="Nom du tiers..."/>
+  </div>
+  <div class="form-section">
+    <label class="form-label">Type *</label>
+    <select class="form-input" id="tiers-type">
+      <option value="C">Client</option>
+      <option value="F">Fournisseur</option>
+      <option value="A">Autres</option>
+    </select>
+  </div>
+  <div class="form-section">
+    <label class="form-label">Observation</label>
+    <input class="form-input" id="tiers-obs" placeholder="Notes..."/>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:8px;">
+    <button onclick="fermerModalTiers()" style="flex:1;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:12px;font-weight:600;">Annuler</button>
+    <button id="tiers-btn-del" onclick="supprimerTiersItem()" style="background:var(--red);color:#fff;border-radius:8px;padding:12px 16px;font-weight:600;display:none;">🗑️</button>
+    <button onclick="enregistrerTiers()" style="flex:2;background:var(--accent);color:#fff;border-radius:8px;padding:12px;font-weight:600;">✓ Enregistrer</button>
+  </div>
+</div>
+</div>
+
+<!-- SAISIE CATÉGORIE -->
+<div class="overlay" id="modal-categorie">
+<div class="modal">
+  <div class="modal-handle"></div>
+  <div class="modal-title" id="modal-cat-title">Catégorie</div>
+  <div class="form-section">
+    <label class="form-label">Nom *</label>
+    <input class="form-input" id="cat-nom" placeholder="Nom catégorie..."/>
+  </div>
+  <div class="form-section">
+    <label class="form-label">Observation</label>
+    <input class="form-input" id="cat-obs" placeholder="Notes..."/>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:8px;">
+    <button onclick="fermerModalCategorie()" style="flex:1;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:12px;font-weight:600;">Annuler</button>
+    <button id="cat-btn-del" onclick="supprimerCat()" style="background:var(--red);color:#fff;border-radius:8px;padding:12px 16px;font-weight:600;display:none;">🗑️</button>
+    <button onclick="enregistrerCategorie()" style="flex:2;background:var(--accent);color:#fff;border-radius:8px;padding:12px;font-weight:600;">✓ Enregistrer</button>
+  </div>
+</div>
+</div>
+
+<!-- MENU OPÉRATIONS JOURNAL -->
+<div class="overlay" id="modal-menu-op">
+<div class="modal">
+  <div class="modal-handle"></div>
+  <div class="modal-title">Nouvelle opération</div>
+  <div class="menu-op">
+    <button class="menu-op-btn" onclick="ouvrirSaisieVente(null);fermerMenuOp()"><span class="ico">🛒</span><span>Vente</span></button>
+    <button class="menu-op-btn" onclick="ouvrirSaisieAchat(null);fermerMenuOp()"><span class="ico">📦</span><span>Achat</span></button>
+    <button class="menu-op-btn" onclick="ouvrirSimple('VF','F','Versement Fournisseur','Décaissé');fermerMenuOp()"><span class="ico">💸</span><span>Vers. Fourni.</span></button>
+    <button class="menu-op-btn" onclick="ouvrirSimple('EC','C','Encaissement Client','Encaissé');fermerMenuOp()"><span class="ico">💰</span><span>Enc. Client</span></button>
+    <button class="menu-op-btn" onclick="ouvrirSimple('AU','A','Autres/Recettes','Encaissé');fermerMenuOp()"><span class="ico">➕</span><span>Recettes</span></button>
+    <button class="menu-op-btn" onclick="ouvrirSimple('AU','A','Autres/Dépenses','Décaissé');fermerMenuOp()"><span class="ico">➖</span><span>Dépenses</span></button>
+  </div>
+  <button onclick="fermerMenuOp()" style="width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:12px;font-weight:600;">Annuler</button>
+</div>
+</div>
+
+
+<!-- SCANNER CODE BARRE -->
+<div id="scanner-overlay">
+  <div style="position:relative;display:flex;align-items:center;justify-content:center;width:100%;max-width:480px;">
+    <video id="scanner-video" autoplay playsinline muted></video>
+    <div id="scanner-guide"></div>
+  </div>
+  <div id="scanner-hint">Pointez la caméra vers le code barre</div>
+  <button id="scanner-cancel" onclick="fermerScanner()">✕ Annuler</button>
+</div>
+
+<!-- TOAST -->
+<div id="toast" style="display:none;position:fixed;bottom:calc(var(--nav-h)+16px);left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;z-index:999;white-space:nowrap;"></div>
+
+<script type="module">
+import {
+  openDB, catLister, catInserer, catModifier, catSupprimer,
+  artLister, artParId, artParCodeBarre, artInserer, artModifier, artSupprimer,
+  tiersLister, tiersParType, tiersInserer, tiersModifier, tiersSupprimer,
+  jrnLister, jrnParId, jrnDetails, jrnEnregistrerOperation, jrnEnregistrerSimple, jrnSupprimer,
+  dashboardStats,
+  dateAujourdhui, dateAffichage, dateBd, montant, parseNum,
+  exporterJSON, importerJSON
+} from './db.js';
+
+// ── Fermer modals en cliquant l'overlay ──
+document.querySelectorAll('.overlay').forEach(ov => {
+  ov.addEventListener('click', e => { if(e.target === ov) ov.classList.remove('show'); });
+});
+
+// ── STATE ────────────────────────────────────────────────────
+let pageStack = ['dashboard'];
+let vaMode = 'V';  // 'V' ou 'A'
+let vaJourneeId = null;
+let vaLignes = [];
+let vaArticleSelectionne = null;
+let allArticles = [], allTiers = [], allCategories = [], allJournees = [];
+let filtreJrnType = '', filtreVenteMode = '', filtreAchatMode = '';
+let filtreCatId = 0, filtreTiersTypeVal = '';
+let artEdit = null, tiersEdit = null, catEdit = null;
+let simpleType = '', simpleMouvLabel = '', simpleTypeTiers = '';
+
+// ── NAVIGATION ───────────────────────────────────────────────
+window.showPage = function(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const pg = document.getElementById('page-'+id);
+  if (pg) pg.classList.add('active');
+  if (btn) btn.classList.add('active');
+
+  const mainPages = ['dashboard','ventes','achats','articles','journal','plus'];
+  if (mainPages.includes(id)) {
+    pageStack = [id];
+    document.getElementById('btn-back').classList.remove('show');
+  } else {
+    pageStack.push(id);
+    document.getElementById('btn-back').classList.add('show');
+  }
+
+  const titles = { dashboard:'SupCaf', ventes:'Ventes', achats:'Achats', articles:'Articles', journal:'Journal', plus:'Plus', tiers:'Tiers', categories:'Catégories' };
+  document.getElementById('topbar-title').textContent = titles[id] || 'SupCaf';
+  document.getElementById('topbar-actions').innerHTML = '';
+
+  switch(id) {
+    case 'dashboard': chargerDashboard(); break;
+    case 'ventes':    chargerVentes(); break;
+    case 'achats':    chargerAchats(); break;
+    case 'articles':  chargerArticles(); break;
+    case 'journal':   chargerJournal(); break;
+    case 'tiers':     chargerTiers(); break;
+    case 'categories': chargerCategories(); break;
+  }
+};
+
+window.goBack = function() {
+  pageStack.pop();
+  const prev = pageStack[pageStack.length-1] || 'dashboard';
+  showPage(prev, document.querySelector(`[data-page="${prev}"]`));
+};
+
+// ── TOAST ─────────────────────────────────────────────────────
+function toast(msg, ok=true) {
+  const t = document.getElementById('toast');
+  t.textContent = (ok ? '✓ ' : '⚠ ') + msg;
+  t.style.background = ok ? '#2a4a2a' : '#4a2a2a';
+  t.style.display = 'block';
+  setTimeout(() => t.style.display='none', 2500);
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────
+async function chargerDashboard() {
+  const s = await dashboardStats();
+  document.getElementById('dash-date').textContent = 'Aujourd\'hui : ' + dateAffichage(s.today);
+  const kc = document.getElementById('kpi-caisse');
+  kc.textContent = montant(s.soldeCaisse) + ' DA';
+  kc.className = 'kpi-val ' + (s.soldeCaisse >= 0 ? 'green' : 'red');
+  document.getElementById('kpi-dettes').textContent   = montant(s.dettes) + ' DA';
+  document.getElementById('kpi-creances').textContent = montant(s.creances) + ' DA';
+  document.getElementById('kpi-rupture').textContent  = s.rupture + ' art.';
+  document.getElementById('kpi-vj').textContent = montant(s.ventesJour) + ' DA';
+  document.getElementById('kpi-aj').textContent = montant(s.achatsJour) + ' DA';
+}
+
+// ── VENTES ───────────────────────────────────────────────────
+async function chargerVentes() {
+  allJournees = await jrnLister();
+  afficherVentes();
+}
+function getWeekStart() {
+  const d = new Date(); d.setDate(d.getDate()-d.getDay()); return d.toISOString().slice(0,10);
+}
+function afficherVentes() {
+  const q = document.getElementById('ventes-search').value.toLowerCase();
+  const today = dateAujourdhui();
+  const ws = getWeekStart();
+  let items = allJournees.filter(j => j.j_type === 'V');
+  if (filtreVenteMode === 'today') items = items.filter(j => j.j_date === today);
+  if (filtreVenteMode === 'week')  items = items.filter(j => j.j_date >= ws);
+  if (q) items = items.filter(j => (j.t_tier||'').toLowerCase().includes(q) || (j.j_libelle||'').toLowerCase().includes(q));
+  const el = document.getElementById('ventes-list');
+  if (!items.length) { el.innerHTML = '<div class="empty"><div class="ico">🛒</div><div>Aucune vente</div></div>'; return; }
+  el.innerHTML = items.map(j => jrnItemHTML(j)).join('');
+}
+window.filtrerVentes = afficherVentes;
+window.filtreVente = (mode,btn) => { filtreVenteMode=mode; document.querySelectorAll('#page-ventes .filter-tab').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); afficherVentes(); };
+
+// ── ACHATS ───────────────────────────────────────────────────
+async function chargerAchats() {
+  allJournees = await jrnLister();
+  afficherAchats();
+}
+function afficherAchats() {
+  const q = document.getElementById('achats-search').value.toLowerCase();
+  const today = dateAujourdhui();
+  const ws = getWeekStart();
+  let items = allJournees.filter(j => j.j_type === 'A');
+  if (filtreAchatMode === 'today') items = items.filter(j => j.j_date === today);
+  if (filtreAchatMode === 'week')  items = items.filter(j => j.j_date >= ws);
+  if (q) items = items.filter(j => (j.t_tier||'').toLowerCase().includes(q));
+  const el = document.getElementById('achats-list');
+  if (!items.length) { el.innerHTML = '<div class="empty"><div class="ico">📦</div><div>Aucun achat</div></div>'; return; }
+  el.innerHTML = items.map(j => jrnItemHTML(j)).join('');
+}
+window.filtrerAchats = afficherAchats;
+window.filtreAchat = (mode,btn) => { filtreAchatMode=mode; document.querySelectorAll('#page-achats .filter-tab').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); afficherAchats(); };
+
+function jrnItemHTML(j) {
+  const net = (j.j_mt||0) - (j.j_remise||0);
+  const mouv = j.j_type==='V' ? (j.j_enc||0) : (j.j_dec||0);
+  const reste = net - mouv;
+  const labels = {V:'Vente',A:'Achat',VF:'Vers.F',EC:'Enc.C',AU:'Autres'};
+  return `<div class="list-item" onclick="voirJournee(${j.j_id})">
+    <span class="badge badge-${j.j_type}">${labels[j.j_type]||j.j_type}</span>
+    <div class="list-item-main">
+      <div class="list-item-title">${j.t_tier||'—'}</div>
+      <div class="list-item-sub">${dateAffichage(j.j_date)} ${j.j_libelle?'· '+j.j_libelle:''}</div>
+    </div>
+    <div class="list-item-right">
+      <div class="list-item-amount">${montant(net)} DA</div>
+      ${reste>0.01 ? `<div style="font-size:11px;color:var(--orange);">reste ${montant(reste)}</div>` : ''}
+    </div>
+  </div>`;
+}
+
+window.voirJournee = async function(id) {
+  const j = allJournees.find(x => x.j_id === id);
+  if (!j) return;
+  if (j.j_type === 'V') ouvrirSaisieVente(j);
+  else if (j.j_type === 'A') ouvrirSaisieAchat(j);
+  else ouvrirSaisieJourneeSimple(j);
+};
+
+// ── JOURNAL ──────────────────────────────────────────────────
+async function chargerJournal() {
+  allJournees = await jrnLister();
+  afficherJournal();
+}
+function afficherJournal() {
+  const q = document.getElementById('jrn-search').value.toLowerCase();
+  let items = [...allJournees];
+  if (filtreJrnType) items = items.filter(j => j.j_type === filtreJrnType);
+  if (q) items = items.filter(j => (j.t_tier||'').toLowerCase().includes(q) || (j.j_libelle||'').toLowerCase().includes(q) || dateAffichage(j.j_date).includes(q));
+  const el = document.getElementById('journal-list');
+  if (!items.length) { el.innerHTML = '<div class="empty"><div class="ico">📒</div><div>Aucune opération</div></div>'; return; }
+  el.innerHTML = items.map(j => jrnItemHTML(j)).join('');
+}
+window.filtrerJournal = afficherJournal;
+window.filtreJrn = (t,btn) => { filtreJrnType=t; document.querySelectorAll('#page-journal .filter-tab').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); afficherJournal(); };
+window.ouvrirMenuOp = () => document.getElementById('modal-menu-op').classList.add('show');
+window.fermerMenuOp = () => document.getElementById('modal-menu-op').classList.remove('show');
+
+// ── ARTICLES ─────────────────────────────────────────────────
+async function chargerArticles() {
+  [allArticles, allCategories] = await Promise.all([artLister(), catLister()]);
+  // Onglets catégories
+  const tabs = document.getElementById('cat-tabs');
+  tabs.innerHTML = `<button class="filter-tab ${filtreCatId===0?'active':''}" onclick="filtreCat(0,this)">Tous</button>`;
+  allCategories.forEach(c => {
+    tabs.innerHTML += `<button class="filter-tab ${filtreCatId===c.c_id?'active':''}" onclick="filtreCat(${c.c_id},this)">${c.c_cat}</button>`;
+  });
+  afficherArticles();
+}
+function afficherArticles() {
+  const q = document.getElementById('art-search').value.toLowerCase();
+  let items = [...allArticles];
+  if (filtreCatId) items = items.filter(a => a.id_c === filtreCatId);
+  if (q) items = items.filter(a => (a.a_art||'').toLowerCase().includes(q) || (a.a_codeb||'').toLowerCase().includes(q));
+  const el = document.getElementById('articles-list');
+  if (!items.length) { el.innerHTML = '<div class="empty"><div class="ico">🏷️</div><div>Aucun article</div></div>'; return; }
+  el.innerHTML = items.map(a => {
+    const stClass = a.qs <= 0 ? 'stock-zero' : a.qs < 5 ? 'stock-low' : 'stock-ok';
+    return `<div class="list-item" onclick="ouvrirSaisieArticle(${a.a_id})">
+      <div class="list-item-main">
+        <div class="list-item-title">${a.a_art}</div>
+        <div class="list-item-sub">${a.c_cat||'Sans catégorie'} ${a.a_codeb?'· '+a.a_codeb:''}</div>
+      </div>
+      <div class="list-item-right">
+        <div class="${stClass}" style="font-weight:700;">${a.qs||0} ${a.uv||'U'}</div>
+        <div style="font-size:11px;color:var(--muted);">${montant(a.pv)} DA</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+window.filtrerArticles = afficherArticles;
+window.filtreCat = (id,btn) => { filtreCatId=id; document.querySelectorAll('#cat-tabs .filter-tab').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); afficherArticles(); };
+
+// ── TIERS ─────────────────────────────────────────────────────
+async function chargerTiers() {
+  allTiers = await tiersLister();
+  afficherTiers();
+}
+function afficherTiers() {
+  const q = document.getElementById('tiers-search').value.toLowerCase();
+  let items = [...allTiers];
+  if (filtreTiersTypeVal) items = items.filter(t => t.t_type === filtreTiersTypeVal);
+  if (q) items = items.filter(t => t.t_tier.toLowerCase().includes(q));
+  const el = document.getElementById('tiers-list');
+  const labels = {C:'Client', F:'Fournisseur', A:'Autres'};
+  if (!items.length) { el.innerHTML = '<div class="empty"><div class="ico">👥</div><div>Aucun tiers</div></div>'; return; }
+  el.innerHTML = items.map(t => `<div class="list-item" onclick="ouvrirSaisieTiers(${t.t_id})">
+    <div class="list-item-main">
+      <div class="list-item-title">${t.t_tier}</div>
+      <div class="list-item-sub">${labels[t.t_type]||t.t_type} ${t.t_obs?'· '+t.t_obs:''}</div>
+    </div>
+    <span class="badge badge-${t.t_type==='C'?'V':t.t_type==='F'?'A':'AU'}">${labels[t.t_type]||t.t_type}</span>
+  </div>`).join('');
+}
+window.filtrerTiers = afficherTiers;
+window.filtreTiersType = (t,btn) => { filtreTiersTypeVal=t; document.querySelectorAll('#page-tiers .filter-tab').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); afficherTiers(); };
+
+// ── CATÉGORIES ────────────────────────────────────────────────
+async function chargerCategories() {
+  allCategories = await catLister();
+  const el = document.getElementById('categories-list');
+  if (!allCategories.length) { el.innerHTML = '<div class="empty"><div class="ico">🗂️</div><div>Aucune catégorie</div></div>'; return; }
+  el.innerHTML = allCategories.map(c => `<div class="list-item" onclick="ouvrirSaisieCategorie(${c.c_id})">
+    <div class="list-item-main">
+      <div class="list-item-title">${c.c_cat}</div>
+      ${c.c_obs ? `<div class="list-item-sub">${c.c_obs}</div>` : ''}
+    </div>
+  </div>`).join('');
+}
+
+// ══════════════════════════════════════════════
+// MODAL VENTE / ACHAT
+// ══════════════════════════════════════════════
+window.ouvrirSaisieVente = async function(jrn) { await ouvrirVA('V', jrn); };
+window.ouvrirSaisieAchat = async function(jrn) { await ouvrirVA('A', jrn); };
+
+async function ouvrirVA(mode, jrn) {
+  vaMode = mode;
+  vaJourneeId = jrn ? jrn.j_id : null;
+  vaLignes = [];
+  vaArticleSelectionne = null;
+
+  [allArticles, allTiers, allCategories] = await Promise.all([artLister(), tiersLister(), catLister()]);
+
+  const isVente = mode === 'V';
+  document.getElementById('modal-va-title').textContent = isVente ? 'Saisie Vente' : 'Saisie Achat';
+  document.getElementById('va-enc-label').textContent = isVente ? 'Encaissé' : 'Décaissé';
+
+  // Remplir spinner tiers
+  const tiersFiltrés = allTiers.filter(t => t.t_type === (isVente ? 'C' : 'F'));
+  const spinTiers = document.getElementById('va-tiers');
+  spinTiers.innerHTML = tiersFiltrés.map(t => `<option value="${t.t_id}">${t.t_tier}</option>`).join('');
+
+  // Date
+  document.getElementById('va-date').value = dateAujourdhui();
+  document.getElementById('va-remise').value = '0';
+  document.getElementById('va-enc').value = '0';
+  document.getElementById('va-art-input').value = '';
+  document.getElementById('va-qte').value = '1';
+  document.getElementById('va-prix').value = '0';
+  document.getElementById('va-ac-list').style.display = 'none';
+
+  // Si modification
+  const btnDel = document.getElementById('va-btn-del');
+  if (jrn) {
+    document.getElementById('va-date').value = jrn.j_date;
+    document.getElementById('va-remise').value = jrn.j_remise || 0;
+    document.getElementById('va-enc').value = isVente ? (jrn.j_enc||0) : (jrn.j_dec||0);
+    for (let i=0; i<tiersFiltrés.length; i++) if (tiersFiltrés[i].t_id === jrn.id_t) { spinTiers.selectedIndex=i; break; }
+    vaLignes = await jrnDetails(jrn.j_id);
+    vaLignes = vaLignes.map(d => ({ id_a: d.id_a, a_art: d.a_art, d_q: d.d_q, d_p: d.d_p, uv: d.uv }));
+    btnDel.style.display = 'block';
+  } else {
+    btnDel.style.display = 'none';
+  }
+
+  afficherLignesVA();
+  recalcTotaux();
+  document.getElementById('modal-vente-achat').classList.add('show');
+}
+
+window.fermerModalVA = () => { document.getElementById('modal-vente-achat').classList.remove('show'); };
+
+// Autocomplete articles
+window.acArticle = function(val) {
+  const list = document.getElementById('va-ac-list');
+  if (!val || val.length < 1) { list.style.display='none'; return; }
+  const q = val.toLowerCase();
+  const matches = allArticles.filter(a => a.a_art.toLowerCase().includes(q) || (a.a_codeb||'').includes(q)).slice(0,8);
+  if (!matches.length) { list.style.display='none'; return; }
+  list.innerHTML = matches.map(a => {
+    const prix = vaMode==='V' ? a.pv : a.pa;
+    return `<div class="ac-item" onclick="selArticle(${a.a_id})"><b>${a.a_art}</b> <span style="float:right;color:var(--muted);">${montant(prix)} · ${a.qs||0} ${a.uv||'U'}</span></div>`;
+  }).join('');
+  list.style.display = 'block';
+};
+
+window.selArticle = function(id) {
+  const a = allArticles.find(x => x.a_id === id);
+  if (!a) return;
+  vaArticleSelectionne = a;
+  document.getElementById('va-art-input').value = a.a_art;
+  document.getElementById('va-prix').value = vaMode==='V' ? a.pv : a.pa;
+  document.getElementById('va-ac-list').style.display = 'none';
+  recalcLigne();
+};
+
+window.recalcLigne = function() {
+  const q = parseNum(document.getElementById('va-qte').value);
+  const p = parseNum(document.getElementById('va-prix').value);
+  document.getElementById('va-lt').value = montant(q*p);
+};
+
+window.ajouterLigneVA = function() {
+  if (!vaArticleSelectionne) { toast('Sélectionner un article', false); return; }
+  const q = parseNum(document.getElementById('va-qte').value);
+  const p = parseNum(document.getElementById('va-prix').value);
+  if (q <= 0) { toast('Quantité invalide', false); return; }
+  // Vérif stock pour vente
+  if (vaMode==='V') {
+    const existQteDejaLigne = vaLignes.filter(l=>l.id_a===vaArticleSelectionne.a_id).reduce((s,l)=>s+l.d_q,0);
+    if (vaArticleSelectionne.qs - existQteDejaLigne < q) {
+      toast(`Stock insuffisant (${vaArticleSelectionne.qs} ${vaArticleSelectionne.uv||'U'})`, false);
+    }
+  }
+  const existIdx = vaLignes.findIndex(l => l.id_a === vaArticleSelectionne.a_id && l.d_p === p);
+  if (existIdx >= 0) { vaLignes[existIdx].d_q += q; }
+  else { vaLignes.push({ id_a: vaArticleSelectionne.a_id, a_art: vaArticleSelectionne.a_art, d_q: q, d_p: p, uv: vaArticleSelectionne.uv||'U' }); }
+  document.getElementById('va-art-input').value = '';
+  document.getElementById('va-qte').value = '1';
+  document.getElementById('va-prix').value = '0';
+  document.getElementById('va-lt').value = '0';
+  vaArticleSelectionne = null;
+  afficherLignesVA();
+  recalcTotaux();
+};
+
+function afficherLignesVA() {
+  const el = document.getElementById('va-lignes');
+  if (!vaLignes.length) { el.innerHTML = '<div style="color:var(--muted);text-align:center;padding:10px;">Aucune ligne</div>'; return; }
+  el.innerHTML = vaLignes.map((l,i) => `<div class="ligne-item">
+    <div class="ligne-info">
+      <div class="ligne-art">${l.a_art}</div>
+      <div class="ligne-detail">${l.d_q} ${l.uv} × ${montant(l.d_p)} DA</div>
+    </div>
+    <div class="ligne-mt">${montant(l.d_q*l.d_p)}</div>
+    <button class="ligne-del" onclick="supprimerLigneVA(${i})">✕</button>
+  </div>`).join('');
+}
+
+window.supprimerLigneVA = function(i) { vaLignes.splice(i,1); afficherLignesVA(); recalcTotaux(); };
+
+window.recalcTotaux = function() {
+  const mt = vaLignes.reduce((s,l) => s+l.d_q*l.d_p, 0);
+  const remise = parseNum(document.getElementById('va-remise').value);
+  const net = mt - remise;
+  const enc = parseNum(document.getElementById('va-enc').value);
+  document.getElementById('va-mt').textContent  = montant(mt) + ' DA';
+  document.getElementById('va-net').textContent = montant(net) + ' DA';
+  document.getElementById('va-reste').textContent = montant(Math.max(0, net-enc)) + ' DA';
+};
+
+window.enregistrerVA = async function() {
+  if (!vaLignes.length) { toast('Ajouter au moins un article', false); return; }
+  const tiersEl = document.getElementById('va-tiers');
+  const idT = parseInt(tiersEl.value);
+  const date = document.getElementById('va-date').value;
+  const mt = vaLignes.reduce((s,l)=>s+l.d_q*l.d_p,0);
+  const remise = parseNum(document.getElementById('va-remise').value);
+  const enc = parseNum(document.getElementById('va-enc').value);
+  const jrn = { j_date: date, j_type: vaMode, j_libelle: '', id_t: idT, j_mt: mt, j_remise: remise,
+    j_enc: vaMode==='V'?enc:0, j_dec: vaMode==='A'?enc:0 };
+  try {
+    if (vaJourneeId) {
+      await jrnSupprimer(vaJourneeId);
+    }
+    await jrnEnregistrerOperation(jrn, vaLignes.map(l=>({id_a:l.id_a,d_q:l.d_q,d_p:l.d_p})), vaMode==='A');
+    fermerModalVA();
+    toast(vaMode==='V'?'Vente enregistrée':'Achat enregistré');
+    if (vaMode==='V') chargerVentes(); else chargerAchats();
+    chargerDashboard();
+  } catch(e) { toast('Erreur: '+e.message, false); }
+};
+
+window.supprimerJourneeVA = async function() {
+  if (!vaJourneeId) return;
+  if (!confirm('Supprimer cette opération ?')) return;
+  await jrnSupprimer(vaJourneeId);
+  fermerModalVA();
+  toast('Opération supprimée');
+  if (vaMode==='V') chargerVentes(); else chargerAchats();
+  chargerDashboard();
+};
+
+// ══════════════════════════════════════════════
+// MODAL SIMPLE (VF / EC / AU)
+// ══════════════════════════════════════════════
+window.ouvrirSimple = async function(type, typeTiers, titre, mouvLabel) {
+  simpleType = type; simpleTypeTiers = typeTiers; simpleMouvLabel = mouvLabel;
+  allTiers = await tiersLister();
+  document.getElementById('modal-simple-title').textContent = titre;
+  document.getElementById('simple-mt-label').textContent = 'Montant';
+  document.getElementById('simple-mouv-label').textContent = mouvLabel;
+  document.getElementById('simple-date').value = dateAujourdhui();
+  document.getElementById('simple-libelle').value = '';
+  document.getElementById('simple-mt').value = '0';
+  document.getElementById('simple-mouv').value = '0';
+
+  const tiersF = allTiers.filter(t => t.t_type === typeTiers || typeTiers === 'A');
+  const spinT = document.getElementById('simple-tiers');
+  const wrap = document.getElementById('simple-tiers-wrap');
+  if (tiersF.length && typeTiers !== 'A') {
+    spinT.innerHTML = tiersF.map(t=>`<option value="${t.t_id}">${t.t_tier}</option>`).join('');
+    wrap.style.display='block';
+  } else {
+    wrap.style.display='none';
+  }
+  document.getElementById('modal-simple').classList.add('show');
+};
+
+window.ouvrirSaisieJourneeSimple = async function(jrn) {
+  const typeLabel = {VF:'Versement Fournisseur', EC:'Encaissement Client', AU:'Autres'};
+  const mouvLabel = jrn.j_type==='EC'||jrn.j_type==='AU'&&jrn.j_enc>0 ? 'Encaissé' : 'Décaissé';
+  await ouvrirSimple(jrn.j_type, jrn.j_type==='VF'?'F':jrn.j_type==='EC'?'C':'A', typeLabel[jrn.j_type]||'Opération', mouvLabel);
+  document.getElementById('simple-date').value = jrn.j_date;
+  document.getElementById('simple-libelle').value = jrn.j_libelle||'';
+  document.getElementById('simple-mt').value = jrn.j_mt||0;
+  document.getElementById('simple-mouv').value = (jrn.j_enc||0)+(jrn.j_dec||0);
+};
+
+window.fermerModalSimple = () => document.getElementById('modal-simple').classList.remove('show');
+
+window.enregistrerSimple = async function() {
+  const date   = document.getElementById('simple-date').value;
+  const libelle= document.getElementById('simple-libelle').value;
+  const mt     = parseNum(document.getElementById('simple-mt').value);
+  const mouv   = parseNum(document.getElementById('simple-mouv').value);
+  const spinT  = document.getElementById('simple-tiers');
+  const idT    = spinT.style.display==='none'?3:parseInt(spinT.value)||3;
+  const isEnc  = simpleMouvLabel==='Encaissé';
+  const jrn = { j_date: date, j_type: simpleType, j_libelle: libelle, id_t: idT, j_mt: mt,
+    j_remise: 0, j_enc: isEnc?mouv:0, j_dec: isEnc?0:mouv };
+  try {
+    await jrnEnregistrerSimple(jrn);
+    fermerModalSimple();
+    toast('Opération enregistrée');
+    chargerJournal(); chargerDashboard();
+  } catch(e) { toast('Erreur: '+e.message, false); }
+};
+
+// ══════════════════════════════════════════════
+// MODAL ARTICLE
+// ══════════════════════════════════════════════
+window.ouvrirSaisieArticle = async function(id) {
+  artEdit = null;
+  allCategories = await catLister();
+  const spinCat = document.getElementById('art-cat');
+  spinCat.innerHTML = '<option value="">— Sans catégorie —</option>' +
+    allCategories.map(c=>`<option value="${c.c_id}">${c.c_cat}</option>`).join('');
+
+  if (id) {
+    const a = allArticles.find(x=>x.a_id===id) || await artParId(id);
+    if (!a) return;
+    artEdit = a;
+    document.getElementById('modal-art-title').textContent = 'Modifier article';
+    document.getElementById('art-nom').value   = a.a_art||'';
+    document.getElementById('art-codeb').value = a.a_codeb||'';
+    document.getElementById('art-desc').value  = a.a_article||'';
+    document.getElementById('art-ua').value    = a.ua||'U';
+    document.getElementById('art-uv').value    = a.uv||'U';
+    document.getElementById('art-pa').value    = a.pa||0;
+    document.getElementById('art-pv').value    = a.pv||0;
+    document.getElementById('art-qs').value    = a.qs||0;
+    document.getElementById('art-coef').value  = a.a_coef||1;
+    document.getElementById('art-obs').value   = a.a_obs||'';
+    spinCat.value = a.id_c||'';
+    document.getElementById('art-btn-del').style.display='block';
+  } else {
+    document.getElementById('modal-art-title').textContent = 'Nouvel article';
+    ['art-nom','art-codeb','art-desc','art-obs'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('art-ua').value='U'; document.getElementById('art-uv').value='U';
+    document.getElementById('art-pa').value=0; document.getElementById('art-pv').value=0;
+    document.getElementById('art-qs').value=0; document.getElementById('art-coef').value=1;
+    spinCat.value='';
+    document.getElementById('art-btn-del').style.display='none';
+  }
+  document.getElementById('modal-article').classList.add('show');
+};
+window.fermerModalArticle = () => document.getElementById('modal-article').classList.remove('show');
+
+window.enregistrerArticle = async function() {
+  const nom = document.getElementById('art-nom').value.trim();
+  if (!nom) { toast('Nom obligatoire', false); return; }
+  const obj = {
+    a_art: nom, a_codeb: document.getElementById('art-codeb').value.trim()||null,
+    a_article: document.getElementById('art-desc').value.trim(),
+    id_c: parseInt(document.getElementById('art-cat').value)||null,
+    ua: document.getElementById('art-ua').value||'U', uv: document.getElementById('art-uv').value||'U',
+    a_coef: parseNum(document.getElementById('art-coef').value)||1,
+    pa: parseNum(document.getElementById('art-pa').value), pv: parseNum(document.getElementById('art-pv').value),
+    qs: parseNum(document.getElementById('art-qs').value), a_obs: document.getElementById('art-obs').value.trim()
+  };
+  try {
+    if (artEdit) { obj.a_id = artEdit.a_id; await artModifier(obj); toast('Article modifié'); }
+    else { await artInserer(obj); toast('Article créé'); }
+    fermerModalArticle(); chargerArticles();
+  } catch(e) { toast('Erreur (nom dupliqué ?)', false); }
+};
+
+window.supprimerArticle = async function() {
+  if (!artEdit || !confirm('Supprimer cet article ?')) return;
+  await artSupprimer(artEdit.a_id);
+  fermerModalArticle(); toast('Article supprimé'); chargerArticles();
+};
+
+// ══════════════════════════════════════════════
+// MODAL TIERS
+// ══════════════════════════════════════════════
+window.ouvrirSaisieTiers = async function(id) {
+  tiersEdit = null;
+  if (id) {
+    tiersEdit = allTiers.find(t=>t.t_id===id);
+    if (!tiersEdit) return;
+    document.getElementById('modal-tiers-title').textContent = 'Modifier tiers';
+    document.getElementById('tiers-nom').value  = tiersEdit.t_tier||'';
+    document.getElementById('tiers-type').value = tiersEdit.t_type||'C';
+    document.getElementById('tiers-obs').value  = tiersEdit.t_obs||'';
+    document.getElementById('tiers-btn-del').style.display = tiersEdit.t_id <= 3 ? 'none':'block';
+  } else {
+    document.getElementById('modal-tiers-title').textContent = 'Nouveau tiers';
+    document.getElementById('tiers-nom').value=''; document.getElementById('tiers-obs').value='';
+    document.getElementById('tiers-type').value='C';
+    document.getElementById('tiers-btn-del').style.display='none';
+  }
+  document.getElementById('modal-tiers').classList.add('show');
+};
+window.fermerModalTiers = () => document.getElementById('modal-tiers').classList.remove('show');
+
+window.enregistrerTiers = async function() {
+  const nom = document.getElementById('tiers-nom').value.trim();
+  if (!nom) { toast('Nom obligatoire', false); return; }
+  const obj = { t_tier: nom, t_type: document.getElementById('tiers-type').value, t_obs: document.getElementById('tiers-obs').value.trim() };
+  try {
+    if (tiersEdit) { obj.t_id = tiersEdit.t_id; await tiersModifier(obj); toast('Tiers modifié'); }
+    else { await tiersInserer(obj); toast('Tiers créé'); }
+    fermerModalTiers(); chargerTiers();
+  } catch(e) { toast('Erreur', false); }
+};
+
+window.supprimerTiersItem = async function() {
+  if (!tiersEdit || tiersEdit.t_id <= 3 || !confirm('Supprimer ce tiers ?')) return;
+  await tiersSupprimer(tiersEdit.t_id);
+  fermerModalTiers(); toast('Tiers supprimé'); chargerTiers();
+};
+
+// ══════════════════════════════════════════════
+// MODAL CATÉGORIE
+// ══════════════════════════════════════════════
+window.ouvrirSaisieCategorie = async function(id) {
+  catEdit = null;
+  if (id) {
+    catEdit = allCategories.find(c=>c.c_id===id);
+    if (!catEdit) return;
+    document.getElementById('modal-cat-title').textContent = 'Modifier catégorie';
+    document.getElementById('cat-nom').value = catEdit.c_cat||'';
+    document.getElementById('cat-obs').value = catEdit.c_obs||'';
+    document.getElementById('cat-btn-del').style.display='block';
+  } else {
+    document.getElementById('modal-cat-title').textContent = 'Nouvelle catégorie';
+    document.getElementById('cat-nom').value=''; document.getElementById('cat-obs').value='';
+    document.getElementById('cat-btn-del').style.display='none';
+  }
+  document.getElementById('modal-categorie').classList.add('show');
+};
+window.fermerModalCategorie = () => document.getElementById('modal-categorie').classList.remove('show');
+
+window.enregistrerCategorie = async function() {
+  const nom = document.getElementById('cat-nom').value.trim();
+  if (!nom) { toast('Nom obligatoire', false); return; }
+  const obj = { c_cat: nom, c_obs: document.getElementById('cat-obs').value.trim() };
+  try {
+    if (catEdit) { obj.c_id = catEdit.c_id; await catModifier(obj); toast('Catégorie modifiée'); }
+    else { await catInserer(obj); toast('Catégorie créée'); }
+    fermerModalCategorie(); chargerCategories();
+  } catch(e) { toast('Erreur', false); }
+};
+
+window.supprimerCat = async function() {
+  if (!catEdit || !confirm('Supprimer cette catégorie ?')) return;
+  await catSupprimer(catEdit.c_id);
+  fermerModalCategorie(); toast('Catégorie supprimée'); chargerCategories();
+};
+
+// ══════════════════════════════════════════════
+// BACKUP / RESTORE
+// ══════════════════════════════════════════════
+window.exporterDonnees = async function() {
+  const json = await exporterJSON();
+  const blob = new Blob([json], {type:'application/json'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = 'supcaf_backup_' + dateAujourdhui() + '.json';
+  a.click(); URL.revokeObjectURL(url);
+  toast('Sauvegarde téléchargée');
+};
+
+window.importerDonnees = async function(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (!confirm('Importer va remplacer toutes les données existantes. Continuer ?')) return;
+  const text = await file.text();
+  try {
+    await importerJSON(text);
+    toast('Données importées');
+    chargerDashboard();
+  } catch(e) { toast('Erreur d\'import', false); }
+  input.value = '';
+};
+
+// ── Fermer autocomplete en cliquant ailleurs ──
+document.addEventListener('click', e => {
+  if (!e.target.closest('.autocomplete-wrap')) {
+    document.getElementById('va-ac-list').style.display='none';
+  }
+});
+
+
+// ══════════════════════════════════════════════
+// SCANNER CODE BARRE (BarcodeDetector / jsQR fallback)
+// ══════════════════════════════════════════════
+let scannerTarget = null;   // 'art-codeb' | 'va-art-scan'
+let scannerStream  = null;
+let scannerRaf     = null;
+let barcodeDetector = null;
+
+// Initialise BarcodeDetector si dispo (Chrome/Edge/Android WebView)
+if (typeof BarcodeDetector !== 'undefined') {
+  BarcodeDetector.getSupportedFormats().then(fmts => {
+    barcodeDetector = new BarcodeDetector({ formats: fmts });
+  }).catch(() => {});
+}
+
+window.ouvrirScanner = async function(target) {
+  scannerTarget = target;
+  const overlay = document.getElementById('scanner-overlay');
+  const video   = document.getElementById('scanner-video');
+  overlay.classList.add('show');
+  try {
+    scannerStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
+    });
+    video.srcObject = scannerStream;
+    await video.play();
+    demarrerDetection(video);
+  } catch(e) {
+    overlay.classList.remove('show');
+    toast('Caméra non disponible : ' + (e.message||e), false);
+  }
+};
+
+function demarrerDetection(video) {
+  const canvas  = document.createElement('canvas');
+  const ctx     = canvas.getContext('2d');
+
+  async function tick() {
+    if (!video.videoWidth) { scannerRaf = requestAnimationFrame(tick); return; }
+    canvas.width  = video.videoWidth;
+    canvas.height = video.videoHeight;
+    ctx.drawImage(video, 0, 0);
+
+    let code = null;
+
+    // Méthode 1 : BarcodeDetector natif
+    if (barcodeDetector) {
+      try {
+        const results = await barcodeDetector.detect(canvas);
+        if (results.length) code = results[0].rawValue;
+      } catch(_) {}
+    }
+
+    // Méthode 2 : jsQR (fallback QR seulement)
+    if (!code && typeof jsQR === 'function') {
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const res = jsQR(imgData.data, canvas.width, canvas.height);
+      if (res) code = res.data;
+    }
+
+    if (code) {
+      traiterCodeScan(code);
+      return;  // stop boucle
+    }
+    scannerRaf = requestAnimationFrame(tick);
+  }
+  scannerRaf = requestAnimationFrame(tick);
+}
+
+window.fermerScanner = function() {
+  if (scannerRaf) { cancelAnimationFrame(scannerRaf); scannerRaf = null; }
+  if (scannerStream) { scannerStream.getTracks().forEach(t => t.stop()); scannerStream = null; }
+  document.getElementById('scanner-overlay').classList.remove('show');
+  document.getElementById('scanner-video').srcObject = null;
+};
+
+async function traiterCodeScan(code) {
+  fermerScanner();
+  if (scannerTarget === 'art-codeb') {
+    // Modal article : remplir le champ code barre
+    document.getElementById('art-codeb').value = code;
+    toast('Code scanné : ' + code);
+  } else if (scannerTarget === 'va-art-scan') {
+    // Modal vente/achat : chercher l'article par code barre
+    const art = await artParCodeBarre(code);
+    if (art) {
+      selArticle(art.a_id);
+      toast('Article trouvé : ' + art.a_art);
+    } else {
+      toast('Aucun article avec ce code : ' + code, false);
+    }
+  }
+}
+
+// ── INIT ──────────────────────────────────────
+await openDB();
+chargerDashboard();
+</script>
+
+<!-- SERVICE WORKER -->
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+</body>
+</html>
